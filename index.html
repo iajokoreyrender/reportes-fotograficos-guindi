@@ -6,6 +6,8 @@
 body{margin:0;font-family:system-ui,sans-serif;background:#f1f3f5;color:#1b2430;padding-bottom:96px}
 header{background:#1f3a5f;color:#fff;padding:14px 16px}header h1{margin:0;font-size:18px}header small{opacity:.75}
 .demo{background:#ffe08a;color:#5a4200;font-size:12px;text-align:center;padding:4px}
+#offline{background:#ffe08a;color:#5a4200;font-size:12.5px;text-align:center;padding:6px 12px}
+#nueva{background:#1f3a5f;color:#fff;font-size:12.5px;text-align:center;padding:6px 12px}
 .card{background:#fff;margin:12px;border-radius:14px;padding:12px;box-shadow:0 1px 3px #0002}
 label{font-size:12px;color:#5b6675;display:block;margin-bottom:4px}
 input[type=text],input[type=datetime-local],textarea{width:100%;font-size:16px;padding:12px;border:1px solid #cfd6de;border-radius:10px;margin-bottom:10px;font-family:inherit}
@@ -38,6 +40,8 @@ button.pri{background:#e8590c;color:#fff}button.dark{background:#1f3a5f;color:#f
 <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
 </head><body>
 <header><h1>Reporte de obra</h1><small>GUINDI Arquitectos · Fotos y PDF desde el celular</small></header>
+<div id="offline" hidden>Sin conexión: sigues trabajando en el teléfono. Exporta el PDF antes de salir.</div>
+<div id="nueva" hidden>Versión nueva lista. Cierra y vuelve a abrir la app para usarla.</div>
 <div class="card">
 <label>Título del reporte</label><input type="text" id="title" placeholder="Ej. Avance de obra">
 <label>Proyecto</label><input type="text" id="proj" placeholder="Nombre del proyecto">
@@ -177,5 +181,23 @@ $('exp').onclick=()=>{if(!photos.length){alert('Agrega al menos una foto');retur
   if(foot)d.text(foot,M,PH-M-1.5,{maxWidth:PW-2*M-30});d.text('Página '+i+' de '+N,PW-M,PH-M-1.5,{align:'right'})}
  d.save('reporte-obra-'+(proj||'sin-nombre').replace(/[^\w\-]+/g,'_').slice(0,40)+'.pdf')};
 </script>
-<script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js'); }); }</script>
+<script>
+(function(){
+  var off=document.getElementById('offline'), nue=document.getElementById('nueva');
+  function conexion(){ off.hidden = navigator.onLine; }
+  window.addEventListener('online',conexion); window.addEventListener('offline',conexion); conexion();
+  if(!('serviceWorker' in navigator)) return;
+  var yaControlada = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(!yaControlada){ yaControlada=true; return; }   // primera instalacion, no molestar
+    nue.hidden=false;
+  });
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){
+      reg.update();
+      window.addEventListener('online',function(){ reg.update(); });
+    }).catch(function(e){ console.warn('service worker',e); });
+  });
+})();
+</script>
 </body></html>
