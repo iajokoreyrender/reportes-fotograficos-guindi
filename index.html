@@ -51,7 +51,7 @@ button.pri{background:#e8590c;color:#fff}button.dark{background:#1f3a5f;color:#f
 <label>Comentarios</label><textarea id="pCom" placeholder="Observaciones"></textarea>
 <label>Nombre al pie de la foto (opcional)</label><input type="text" id="pCap" placeholder="Vacío = no se imprime nada"></div></div>
 <div class="sw" id="sw"></div><div class="th" id="th"></div><div class="tools"><button id="tArrow">➜ Flecha</button><button id="tLine">╱ Línea</button><button id="tCircle">◯ Círculo</button><button id="tMove">✥ Mover</button><button id="tUndo">↶ Deshacer</button></div></div>
-<script>(async()=>{const t=(await Promise.all([1,2,3].map(i=>fetch('jspdf-'+i+'.txt').then(r=>r.text())))).join('');const e=document.createElement('script');e.textContent=t;document.head.appendChild(e)})();</script>
+<script>(async()=>{const t=(await Promise.all([1,2,3].map(i=>fetch('jspdf-'+i+'.txt').then(r=>r.text()).then(x=>i<3?x.replace(/\n$/,''):x)))).join('');const e=document.createElement('script');e.textContent=t;document.head.appendChild(e)})();</script>
 <script>
 const $=id=>document.getElementById(id);let curThick=.6,curColor='#e11d48',photos=[],cur=null,tool='arrow',drag=null,pend=null;
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
