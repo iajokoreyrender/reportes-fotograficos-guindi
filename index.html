@@ -17,7 +17,7 @@ textarea{min-height:70px}
 button{font-size:16px;border:0;border-radius:12px;padding:14px;background:#e4e9ef;color:#1b2430;font-weight:600}
 button.sm{padding:10px 12px;min-width:48px;min-height:44px}button:disabled{opacity:.4}
 button.pri{background:#e8590c;color:#fff}button.dark{background:#1f3a5f;color:#fff}
-.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 12px;display:flex;gap:10px;box-shadow:0 -2px 8px #0002}.bar button{flex:1}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 12px;display:flex;gap:10px;box-shadow:0 -2px 8px #0002}.bar button{flex:1;font-size:14px;padding:14px 4px}
 .cover{border:2px dashed #b8c2cf;border-radius:10px;padding:10px;font-size:13px;color:#5b6675;background:#fafbfc}
 #ed{position:fixed;inset:0;background:#10151c;display:none;flex-direction:column;z-index:5}#ed.on{display:flex}
 #ed .top{color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
@@ -41,8 +41,8 @@ button.pri{background:#e8590c;color:#fff}button.dark{background:#1f3a5f;color:#f
 
 </div>
 <div class="card" style="padding:8px 12px"><b style="font-size:14px">Fotos (<span id="n">0</span>)</b><div id="list"></div></div>
-<div class="bar"><button class="dark" id="add">📷 Foto</button><button id="samples" style="display:none">Usar muestra</button><button class="pri" id="exp">Exportar PDF</button></div>
-<input type="file" id="file" accept="image/*" hidden>
+<div class="bar"><button class="dark" id="add">📷 Tomar foto</button><button class="dark" id="addGal">🖼️ Galería</button><button id="samples" style="display:none">Usar muestra</button><button class="pri" id="exp">Exportar PDF</button></div>
+<input type="file" id="fileCam" accept="image/*" capture="environment" hidden><input type="file" id="fileGal" accept="image/*" multiple hidden>
 <div id="ed"><div class="top"><b id="edt">Foto</b><button class="sm pri" id="edok">Listo</button></div>
 <div class="scroll"><canvas id="cv"></canvas><div class="hint" id="hint"></div>
 
@@ -97,7 +97,7 @@ function crayon(ctx,cx,cy,r,seed,s,col,f){let st=seed*2654435761%4294967296;cons
 function render(){const l=$('list');l.innerHTML='';$('n').textContent=photos.length;
  photos.forEach((p,i)=>{const d=document.createElement('div');d.className='ph';
   const c=document.createElement('canvas');const k=168/Math.max(p.w,p.h);c.width=p.w*k;c.height=p.h*k;draw(c.getContext('2d'),p,c.width,c.height);c.onclick=()=>edit(i);
-  const m=document.createElement('div');m.className='meta';m.innerHTML='<b>'+(p.area||'Foto '+(i+1)).replace(/</g,'&lt;')+'</b><span class="tags">'+(p.ann.length?p.ann.length+' anotación(es) ':'')+(p.title?'· '+p.title.replace(/</g,'&lt;'):'')+(p.area?'':'· FALTA ÁREA')+(!p.ann.length&&!p.com?'Sin anotaciones':'')+'</span>';
+  const m=document.createElement('div');m.className='meta';m.innerHTML='<b>'+(p.area||'Foto '+(i+1)).replace(/</g,'&lt;')+'</b><span class="tags">'+(p.ann.length?p.ann.length+' anotación(es) ':'')+(p.title?'· '+p.title.replace(/</g,'&lt;'):'')+(p.area?'':'· FALTA ÁREA')+(!p.ann.length&&!p.com?' · Sin anotaciones':'')+'</span>';
   const a=document.createElement('div');a.className='col';
   const u=document.createElement('button');u.className='sm';u.textContent='▲';u.disabled=i==0;u.onclick=()=>{[photos[i-1],photos[i]]=[photos[i],photos[i-1]];render()};
   const dn=document.createElement('button');dn.className='sm';dn.textContent='▼';dn.disabled=i==photos.length-1;dn.onclick=()=>{[photos[i+1],photos[i]]=[photos[i],photos[i+1]];render()};
@@ -128,8 +128,10 @@ $('cv').addEventListener('pointermove',e=>{if(mv){const[x,y]=pt(e),a=photos[cur]
 $('cv').addEventListener('pointerup',()=>{if(mv){mv=null;return}if(drag){const c=$('cv'),len=Math.hypot((drag[2]-drag[0])*c.width,(drag[3]-drag[1])*c.height);
  if(len>20)photos[cur].ann.push(mkAnn());drag=null;redraw()}});
 $('edok').onclick=()=>{const p=photos[cur];p.title=$('pTitle').value.trim();p.area=$('pArea').value.trim();p.com=$('pCom').value.trim();p.cap=$('pCap').value.trim();$('ed').classList.remove('on');render()};
-$('add').onclick=()=>$('file').click();
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>add(r.result);r.readAsDataURL(f);e.target.value=''};
+$('add').onclick=()=>$('fileCam').click();$('addGal').onclick=()=>$('fileGal').click();
+const rd=f=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(f)});
+const onFiles=async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs)add(await rd(f))};
+$('fileCam').onchange=onFiles;$('fileGal').onchange=onFiles;
 $('samples').onclick=()=>{add(mkSample(0));add(mkSample(1))};
 function logo(){const c=document.createElement('canvas');c.width=240;c.height=240;const x=c.getContext('2d');x.fillStyle='#1f3a5f';x.fillRect(0,0,240,240);x.fillStyle='#e8590c';x.fillRect(40,120,40,80);x.fillRect(100,70,40,130);x.fillRect(160,100,40,100);x.fillStyle='#fff';x.font='bold 30px sans-serif';x.fillText('LOGO',68,50);return c.toDataURL('image/png')}
 $('exp').onclick=()=>{if(!photos.length){alert('Agrega al menos una foto');return}
