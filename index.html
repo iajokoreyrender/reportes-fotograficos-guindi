@@ -30,7 +30,13 @@ button.pri{background:#e8590c;color:#fff}button.dark{background:#1f3a5f;color:#f
 .sw{display:flex;gap:8px;justify-content:center;padding:8px;background:#10151c}.sw button{width:42px;height:42px;min-width:0;padding:0;border-radius:50%;border:3px solid #fff3}.sw button.on{border-color:#fff;box-shadow:0 0 0 3px #e8590c}
 .th{display:flex;gap:8px;padding:0 12px 8px;background:#10151c}.th button{flex:1;padding:8px 0;font-size:13px;background:#2a3340;color:#fff}.th button.on{background:#fff;color:#1b2430;box-shadow:0 0 0 3px #e8590c}
 .hint{color:#cbd5e1;font-size:13px;text-align:center;padding:4px}
-</style></head><body>
+</style>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+</head><body>
 <header><h1>Reporte de obra</h1><small>GUINDI Arquitectos · Fotos y PDF desde el celular</small></header>
 <div class="card">
 <label>Título del reporte</label><input type="text" id="title" placeholder="Ej. Avance de obra">
@@ -170,4 +176,6 @@ $('exp').onclick=()=>{if(!photos.length){alert('Agrega al menos una foto');retur
  const N=d.getNumberOfPages();for(let i=2;i<N;i++){d.setPage(i);d.setDrawColor(190);d.setLineWidth(.2);d.line(M,PH-M-6,PW-M,PH-M-6);d.setFont('helvetica','normal');d.setFontSize(7.5);d.setTextColor(130);
   if(foot)d.text(foot,M,PH-M-1.5,{maxWidth:PW-2*M-30});d.text('Página '+i+' de '+N,PW-M,PH-M-1.5,{align:'right'})}
  d.save('reporte-obra-'+(proj||'sin-nombre').replace(/[^\w\-]+/g,'_').slice(0,40)+'.pdf')};
-</script></body></html>
+</script>
+<script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js'); }); }</script>
+</body></html>
